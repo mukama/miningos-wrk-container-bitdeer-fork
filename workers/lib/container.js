@@ -27,10 +27,15 @@ class D40Container extends BaseContainer {
     const { topic, payload } = packet
     const _topic = topic.replace(this.opts.containerId, '')
     const _mappedFunction = _TopicMapping[_topic]
-    if (_mappedFunction === undefined) return
+    if (_mappedFunction === undefined) return cb()
+    let _mappedValue
+    try {
+      _mappedValue = _mappedFunction(JSON.parse(payload.toString()))
+    } catch (err) {
+      this.debugError(`ERR_MQTT_PAYLOAD_INVALID: ${topic}`, err)
+      return cb()
+    }
     this.updateLastSeen()
-    const _message = JSON.parse(payload.toString())
-    const _mappedValue = _mappedFunction(_message)
     for (const bucket in _mappedValue) {
       this.lastMessageCache[bucket] = _mappedValue[bucket]
     }

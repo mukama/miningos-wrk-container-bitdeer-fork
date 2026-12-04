@@ -230,6 +230,18 @@ test('D40Container - _handleMessage with unknown topic', (t) => {
   t.ok(typeof cb === 'function')
 })
 
+test('D40Container - _handleMessage drops malformed payloads', (t) => {
+  const container = createTestContainer()
+  let calls = 0
+
+  for (const payload of ['{bad', '{"DeviceInfo":{"DryCooler":5}}']) {
+    container._handleMessage({ topic: 'test-containerRunningInfo', payload }, () => { calls++ })
+  }
+
+  t.is(calls, 2)
+  t.alike(container.lastMessageCache, {})
+})
+
 test('D40Container - getDeviceInformation', async (t) => {
   const container = createTestContainer()
 
