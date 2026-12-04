@@ -44,13 +44,13 @@
     "async": "3.2.6",
     "@tetherto/miningos-tpl-wrk-container": "git+https://github.com/tetherto/miningos-tpl-wrk-container.git",
     "@tetherto/miningos-lib-stats": "git+https://github.com/tetherto/miningos-lib-stats.git#v1.0.0",
-    "@tetherto/svc-facs-mqtt": "^1.0.1"
+    "aedes": "1.1.1"
   },
   "devDependencies": {
-    "aedes": "0.50.1",
     "brittle": "3.16.3",
+    "mqtt": "5.15.2",
     "standard": "17.1.2",
-    "@tetherto/miningos-mock-control-service": "git+https://github.com/tetherto/miningos-mock-control-service.git"
+    "@tetherto/miningos-mock-control-service": "git+https://github.com/tetherto/miningos-mock-control-service.git#v1.1.0"
   },
   "overrides": {
     "uuid": "14.0.0"

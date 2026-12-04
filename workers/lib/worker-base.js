@@ -1,5 +1,7 @@
 'use strict'
 
+const net = require('net')
+const { Aedes } = require('aedes')
 const WrkRack = require('@tetherto/miningos-tpl-wrk-container/workers/rack.container.wrk')
 const Container = require('./container')
 const async = require('async')
@@ -7,21 +9,13 @@ const async = require('async')
 const DEFAULT_MQTT_PORT = 10883
 
 class WrkContainerRack extends WrkRack {
-  init () {
-    super.init()
-
-    this.setInitFacs([
-      ['fac', '@tetherto/svc-facs-mqtt', 'm0', 'm0', {
-        port: this.ctx.mqttPort || DEFAULT_MQTT_PORT
-      }, 0]
-    ])
-  }
-
   _start (cb) {
     async.series([
       next => { super._start(next) },
       async () => {
-        await this.mqtt_m0.startServer()
+        this.aedes = await Aedes.createBroker()
+        this.mqttServer = net.createServer(this.aedes.handle)
+        this.mqttServer.listen({ host: '0.0.0.0', port: this.ctx.mqttPort || DEFAULT_MQTT_PORT })
       },
       (next) => {
         this.miningosThgWriteCalls_0.whitelistActions([
@@ -33,6 +27,12 @@ class WrkContainerRack extends WrkRack {
         next()
       }
     ], cb)
+  }
+
+  _stop (cb) {
+    this.mqttServer?.close()
+    this.aedes?.close()
+    super._stop(cb)
   }
 
   getThingType () {
@@ -65,14 +65,14 @@ class WrkContainerRack extends WrkRack {
   }
 
   async _connectThing (thg, model) {
-    if (!thg.opts.containerId || !this.mqtt_m0.aedes) {
+    if (!thg.opts.containerId || !this.aedes) {
       return 0
     }
 
     const container = new Container({
       ...thg.opts,
       type: model,
-      server: this.mqtt_m0.aedes,
+      server: this.aedes,
       conf: this.conf.thing.container || {}
     })
 

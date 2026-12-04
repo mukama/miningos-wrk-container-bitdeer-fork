@@ -2,9 +2,9 @@
 
 const { getDefaultConf, testExecutor } = require('@tetherto/miningos-tpl-wrk-container/tests/container.test')
 const Container = require('../workers/lib/container')
-const MQTTFacility = require('@tetherto/svc-facs-mqtt')
 const { promiseSleep: sleep } = require('@bitfinex/lib-js-util-promise')
-const aedes = require('aedes')()
+const { Aedes } = require('aedes')
+const aedes = new Aedes()
 const server = require('net').createServer(aedes.handle)
 
 let mockClient
@@ -23,7 +23,6 @@ if (!conf.settings.live) {
   })
 }
 
-const fac = new MQTTFacility({ ctx: { env: 'test', root: '.' } }, { port: conf.settings.port }, { env: 'test', root: '.' })
 const container = new Container({
   server: aedes,
   containerId: 'C024_D40',
@@ -43,10 +42,10 @@ conf.cleanup = () => {
   }
   server.close()
   aedes.close()
-  fac.stop()
 }
 
 async function execute () {
+  await aedes.listen()
   await sleep(6000)
   await testExecutor(container, conf)
 }
